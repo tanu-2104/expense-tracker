@@ -1,0 +1,23 @@
+[
+    {
+        "user": "taniashikalgar@gmail.com",
+        "name": "clothes",
+        "amount": 1000.0,
+        "category": "Shopping \ud83d\udecd",
+        "date": "2026-05-07"
+    },
+    {
+        "user": "taniashikalgar@gmail.com",
+        "name": "chocolate",
+        "amount": 100.0,
+        "category": "Food \ud83c\udf54",
+        "date": "2026-05-07"
+    },
+    {
+        "user": "taniashikalgar@gmail.com",
+        "name": "family trip",
+        "amount": 10000.0,
+        "category": "Travel \ud83d\ude8c",
+        "date": "2026-05-08"
+    }
+]

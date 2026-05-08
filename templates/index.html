@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Expense Tracker</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- AOS -->
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+    <!-- Animate.css -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg,#141e30,#243b55);
+            min-height: 100vh;
+            color: white;
+            transition:0.4s;
+            overflow-x:hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        .light-mode{
+            background:#f4f4f4;
+            color:black;
+        }
+
+        .topbar{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:40px;
+        }
+
+        .logo{
+            font-size:32px;
+            font-weight:bold;
+        }
+
+        @keyframes floatCard {
+            0%{transform:translateY(0px);}
+            50%{transform:translateY(-10px);}
+            100%{transform:translateY(0px);}
+        }
+
+        .card-box {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 25px;
+            padding: 35px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            transition:0.4s;
+            animation: floatCard 5s ease-in-out infinite;
+        }
+
+        .card-box:hover {
+            transform: translateY(-10px) scale(1.03);
+        }
+
+        .light-mode .card-box{
+            background:white;
+            color:black;
+        }
+
+        .btn{
+            border-radius:14px;
+            padding:12px 20px;
+            margin:5px;
+        }
+
+        .search-box{
+            background:rgba(255,255,255,0.1);
+            padding:20px;
+            border-radius:20px;
+            backdrop-filter:blur(10px);
+        }
+
+        .table-container{
+            background:white;
+            border-radius:25px;
+            padding:25px;
+            color:black;
+        }
+
+        .chart-box{
+            background:white;
+            border-radius:25px;
+            padding:25px;
+        }
+
+        canvas{
+            width:100% !important;
+            height:400px !important;
+        }
+
+        .floating-btn{
+            position:fixed;
+            bottom:30px;
+            right:30px;
+            width:70px;
+            height:70px;
+            border-radius:50%;
+            font-size:30px;
+        }
+
+        #voiceText{
+            margin-top:10px;
+            font-weight:bold;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container py-5">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+
+        <div class="logo">💰 Expense Tracker</div>
+
+        <div>
+
+            <button onclick="toggleMode()" class="btn btn-light">🌙 Theme</button>
+
+            <a href="/logout" class="btn btn-secondary">🚪 Logout</a>
+
+        </div>
+
+    </div>
+
+    <!-- CARDS -->
+    <div class="row mb-4">
+
+        <div class="col-md-4">
+            <div class="card-box">
+                <i class="fa-solid fa-wallet fa-3x"></i>
+                <h3>Total Expense</h3>
+                <h2>₹{{ total }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card-box">
+                <i class="fa-solid fa-money-bill-wave fa-3x"></i>
+                <h3>Income</h3>
+                <h2>₹{{ income }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card-box">
+                <i class="fa-solid fa-piggy-bank fa-3x"></i>
+                <h3>Savings</h3>
+                <h2>₹{{ savings }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ALERT -->
+    {% if warning %}
+    <div class="alert alert-danger text-center">
+        {{ warning }}
+    </div>
+    {% endif %}
+
+    <div class="alert alert-info text-center">
+        🤖 {{ advice }}
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="text-center mb-4">
+
+        <a href="/add" class="btn btn-success">➕ Add Expense</a>
+        <a href="/income" class="btn btn-warning">💵 Add Income</a>
+        <a href="/export" class="btn btn-primary">📄 Export CSV</a>
+        <a href="/pdf" class="btn btn-danger">📕 PDF Report</a>
+
+        <!-- 🎤 VOICE BUTTON -->
+        <button class="btn btn-info" onclick="startVoice()">🎤 Voice Command</button>
+
+        <p id="voiceText" class="text-warning"></p>
+
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-box mb-4">
+
+        <form method="GET" class="row">
+
+            <div class="col-md-5">
+                <input type="text" name="search" class="form-control" placeholder="🔍 Search Expense">
+            </div>
+
+            <div class="col-md-5">
+                <input type="month" name="month" class="form-control">
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-dark w-100">Filter</button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-container">
+
+        <table class="table table-hover">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in data %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>₹{{ item.amount }}</td>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.date }}</td>
+                    <td>
+                        <a href="/edit/{{ loop.index0 }}" class="btn btn-warning btn-sm">✏</a>
+                        <a href="/delete/{{ loop.index0 }}" class="btn btn-danger btn-sm">🗑</a>
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- CHARTS -->
+    <div class="row mt-5">
+
+        <div class="col-md-6">
+            <div class="chart-box">
+                <h4 class="text-center">Expense Categories</h4>
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="chart-box">
+                <h4 class="text-center">Monthly Expenses</h4>
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- FLOAT BUTTON -->
+<a href="/add" class="btn btn-success floating-btn">+</a>
+
+<!-- CHART -->
+<script>
+
+window.onload = function () {
+
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ category_data.keys() | list | tojson }},
+            datasets: [{
+                data: {{ category_data.values() | list | tojson }},
+                backgroundColor: ["#ff6384","#36a2eb","#ffce56","#4bc0c0","#9966ff"]
+            }]
+        }
+    });
+
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ monthly_data.keys() | list | tojson }},
+            datasets: [{
+                label: "Expenses",
+                data: {{ monthly_data.values() | list | tojson }},
+                backgroundColor: "#36a2eb"
+            }]
+        }
+    });
+
+};
+
+</script>
+
+<!-- DARK MODE -->
+<script>
+function toggleMode(){
+    document.body.classList.toggle("light-mode");
+}
+</script>
+
+<!-- 🎤 VOICE COMMAND -->
+<script>
+
+function startVoice() {
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Use Chrome browser for voice commands");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.start();
+
+    document.getElementById("voiceText").innerText = "🎤 Listening...";
+
+    recognition.onresult = function(event) {
+
+        const command = event.results[0][0].transcript.toLowerCase();
+
+        document.getElementById("voiceText").innerText = "You said: " + command;
+
+        handleVoiceCommand(command);
+    };
+
+}
+
+function handleVoiceCommand(command) {
+
+    if (command.includes("add expense")) {
+
+        let parts = command.replace("add expense", "").trim().split(" ");
+        let category = parts[0];
+        let amount = parts[1];
+
+        if (category && amount) {
+            window.location.href = `/add?category=${category}&amount=${amount}`;
+        }
+
+    }
+
+    else if (command.includes("add income")) {
+
+        let amount = command.replace("add income", "").trim();
+        window.location.href = `/income?amount=${amount}`;
+
+    }
+
+    else if (command.includes("open add")) {
+        window.location.href = "/add";
+    }
+
+    else {
+        alert("Command not recognized");
+    }
+}
+
+</script>
+
+<!-- AOS -->
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script>AOS.init({duration:1000});</script>
+
+</body>
+</html>
