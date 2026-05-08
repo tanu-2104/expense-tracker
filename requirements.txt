@@ -2,6 +2,5 @@ Flask
 Flask-Login
 Werkzeug
 SpeechRecognition
-PyAudio
 reportlab
 gunicorn
